@@ -37,24 +37,63 @@ test.describe("home page", () => {
 });
 
 test.describe("details", () => {
-  test("opening hours sit on the home page, with May split in two", async ({
+  test("shows today's hours, with a toggle for the full table", async ({
     page,
   }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 15, 12, 0));
     await page.goto("/");
 
     await expect(
       page.getByRole("heading", { name: "Opening Hours" }),
     ).toBeVisible();
     await expect(
+      page.getByRole("row", { name: "June Today 06:00 23:00" }),
+    ).toBeVisible();
+    await expect(page.getByRole("row", { name: /January/ })).toBeHidden();
+
+    const toggle = page.getByRole("button", { name: "Show all" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+
+    await expect(
       page.getByRole("row", { name: /May 1–15 06:00 21:30/ }),
     ).toBeVisible();
     await expect(
       page.getByRole("row", { name: /May 16–31 06:00 22:00/ }),
     ).toBeVisible();
+    await expect(page.getByRole("row", { name: /January/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "Show less" }).click();
+    await expect(page.getByRole("row", { name: /January/ })).toBeHidden();
+
     await expect(page.getByRole("link", { name: "More info" })).toHaveAttribute(
       "href",
       "https://www.thf100.de",
     );
+  });
+
+  test("picks the right half of May", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 4, 20, 12, 0));
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("row", { name: "May 16–31 Today 06:00 22:00" }),
+    ).toBeVisible();
+    await expect(page.getByRole("row", { name: /May 1–15/ })).toBeHidden();
+  });
+
+  test("stays folded after switching language", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 15, 12, 0));
+    await page.goto("/");
+    await page.getByRole("link", { name: "Deutsch" }).click();
+    await expect(page).toHaveURL(/\/de\/?$/);
+
+    await expect(
+      page.getByRole("row", { name: "June Heute 06:00 23:00" }),
+    ).toBeVisible();
+    await expect(page.getByRole("row", { name: /January/ })).toBeHidden();
+    await page.getByRole("button", { name: "Alle anzeigen" }).click();
+    await expect(page.getByRole("row", { name: /January/ })).toBeVisible();
   });
 });
 

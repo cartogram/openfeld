@@ -10,6 +10,9 @@ export default {
   monthHeader: "Month",
   openHeader: "Open",
   closeHeader: "Close",
+  showAllHours: "Show all",
+  showLessHours: "Show less",
+  today: "Today",
   moreInfo: "More info",
   about: "About",
   aboutText:
