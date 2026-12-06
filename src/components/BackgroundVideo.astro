@@ -1,0 +1,78 @@
+---
+// Decorative, muted background loop. Encoded from the original iPhone clip
+// with audio and location metadata stripped:
+//   kite.av1.mp4  — AV1 (smallest; Chrome, Firefox, newer Safari)
+//   kite.h264.mp4 — H.264 fallback for everything else
+---
+
+<div class="BackgroundVideo" aria-hidden="true">
+  <video
+    class="BackgroundVideo__media"
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+    disableremoteplayback
+    poster="/assets/video/kite-poster.webp"
+    transition:persist="background-video"
+  >
+    <source
+      src="/assets/video/kite.av1.mp4"
+      type='video/mp4; codecs="av01.0.08M.08"'
+    />
+    <source
+      src="/assets/video/kite.h264.mp4"
+      type='video/mp4; codecs="avc1.640032"'
+    />
+  </video>
+</div>
+
+<script>
+  // Playback is started from script rather than the `autoplay` attribute so
+  // visitors who prefer reduced motion only ever see the poster frame.
+  function startBackgroundVideo() {
+    const video = document.querySelector<HTMLVideoElement>(
+      ".BackgroundVideo__media",
+    );
+    if (!video) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      return;
+    }
+
+    // Autoplay can still be refused (e.g. iOS Low Power Mode); the poster
+    // stays visible in that case.
+    video.play().catch(() => {});
+  }
+
+  document.addEventListener("astro:page-load", startBackgroundVideo);
+</script>
+
+<style>
+  /* Sits in the same layer as the .Site::before background image, under the
+     .Site::after vignette, so the edges fade into the page background. */
+  .BackgroundVideo {
+    position: absolute;
+    inset: 0;
+    max-width: 1920px;
+    margin-inline: auto;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .BackgroundVideo__media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (forced-colors: active) {
+    .BackgroundVideo {
+      display: none;
+    }
+  }
+</style>

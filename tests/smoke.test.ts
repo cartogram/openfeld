@@ -36,6 +36,53 @@ test.describe("home page", () => {
   });
 });
 
+test.describe("details", () => {
+  test("opening hours sit on the home page, with May split in two", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { name: "Opening Hours" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: /May 1–15 06:00 21:30/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row", { name: /May 16–31 06:00 22:00/ }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "More info" })).toHaveAttribute(
+      "href",
+      "https://www.thf100.de",
+    );
+  });
+});
+
+test.describe("theme", () => {
+  const colorScheme = (page: Page) =>
+    page.locator("html").evaluate((el) => getComputedStyle(el).colorScheme);
+
+  test("is light while the feld is open", async ({ page }) => {
+    // Midday in June
+    await page.clock.setFixedTime(new Date(2026, 5, 15, 12, 0));
+    await page.goto("/");
+
+    await expect(page.locator("html")).toHaveAttribute("data-status", "open");
+    await expect(status(page)).toHaveText("Open");
+    expect(await colorScheme(page)).toBe("light");
+  });
+
+  test("is dark while the feld is closed", async ({ page }) => {
+    // Three in the morning in June
+    await page.clock.setFixedTime(new Date(2026, 5, 15, 3, 0));
+    await page.goto("/");
+
+    await expect(page.locator("html")).toHaveAttribute("data-status", "closed");
+    await expect(status(page)).toHaveText("Closed");
+    expect(await colorScheme(page)).toBe("dark");
+  });
+});
+
 test.describe("i18n", () => {
   test("German page loads with translated title and status", async ({
     page,
@@ -89,22 +136,6 @@ test.describe("i18n", () => {
     await page.waitForURL(/^http:\/\/[^/]+\/$/);
     await expect(status(page)).toHaveText(/^(Open|Closed)$/);
   });
-
-  test("language toggle preserves current page", async ({ page }) => {
-    await page.goto("/info");
-
-    // Verify on English info page
-    await expect(
-      page.getByRole("heading", { name: "Opening Hours" }),
-    ).toBeVisible();
-
-    // Switch to German — should stay on info page
-    await page.locator(".lang-toggle").click();
-    await expect(page).toHaveURL(/\/de\/info/);
-    await expect(
-      page.getByRole("heading", { name: "Die Öffnungszeiten" }),
-    ).toBeVisible();
-  });
 });
 
 test.describe("navigation", () => {
@@ -135,47 +166,6 @@ test.describe("navigation", () => {
     // Reload and verify it re-initializes
     await page.reload();
 
-    await expect(status(page)).not.toHaveText("Loading…");
-    await expect(status(page)).toHaveText(/^(Open|Closed)$/);
-    await expect(countdown(page)).toHaveText(/\d+h \d{2}m \d{2}s/);
-  });
-
-  test("countdown loads after navigating to info and back", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    // Confirm initial load
-    await expect(status(page)).toHaveText(/^(Open|Closed)$/);
-    await expect(countdown(page)).toHaveText(/\d+h \d{2}m \d{2}s/);
-
-    // Click the Info link
-    await page.getByRole("link", { name: "Info" }).click();
-    await expect(page.locator(".overlay")).toBeVisible();
-
-    // Click the Back link
-    await page.locator(".back-link").click();
-
-    // Verify countdown re-initializes after returning
-    await expect(status(page)).not.toHaveText("Loading…");
-    await expect(status(page)).toHaveText(/^(Open|Closed)$/);
-    await expect(countdown(page)).toHaveText(/\d+h \d{2}m \d{2}s/);
-  });
-
-  test("countdown loads after starting on info page and navigating home", async ({
-    page,
-  }) => {
-    await page.goto("/info");
-
-    // Confirm info page loaded
-    await expect(
-      page.getByRole("heading", { name: "Opening Hours" }),
-    ).toBeVisible();
-
-    // Navigate to home via the back link
-    await page.locator(".back-link").click();
-
-    // Verify countdown is loaded
     await expect(status(page)).not.toHaveText("Loading…");
     await expect(status(page)).toHaveText(/^(Open|Closed)$/);
     await expect(countdown(page)).toHaveText(/\d+h \d{2}m \d{2}s/);

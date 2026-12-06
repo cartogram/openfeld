@@ -76,49 +76,20 @@
   grid-column: 1 / -1;
 }
 
+/* The page is paper with a fine speckle, as on cartogram.ca (light theme only). */
 .Site {
   isolation: isolate;
   background-color: var(--main-background-color);
+  background-image: var(--main-background-image);
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.Site::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  max-width: 1920px;
-  margin-inline: auto;
-  background-image: var(--main-background-image);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  filter: var(--main-background-image-filter, invert(1));
-  z-index: -2;
-  pointer-events: none;
-}
-
-.Site::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  max-width: 1920px;
-  margin-inline: auto;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 30%,
-    var(--main-background-color) 70%
-  );
-  z-index: -1;
-  pointer-events: none;
-}
-
 @media (forced-colors: active) {
   .Site {
     background: none;
-    background-blend-mode: none;
   }
 }
 
@@ -133,14 +104,49 @@
 .Main {
   flex: 1 1 auto;
   min-width: 0;
+  padding-bottom: 2.5rem;
+}
+
+@media (width > 950px) {
+  .Main {
+    padding-bottom: 4rem;
+  }
+}
+
+/* Cartogram's four-column page grid. Status and details share the left half;
+   media sits on the right. Phones stack: status, media, details. */
+.Page {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "status status status status"
+    "media media media media"
+    "details details details details";
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (width > 700px) {
+  .Page {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "status status status status"
+      "details details media media";
+  }
+}
+
+@media (width > 900px) {
+  .Page {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "status status media media"
+      "details details media media";
+  }
 }
 
 .Header {
   position: relative;
   z-index: var(--z-index-site-header);
-}
-
-.Footer {
 }
 
 /* Toggle on <html>: dotted outlines for outer and inner column geometry. */

@@ -1,0 +1,118 @@
+---
+// Opening hours and a short history of the field, below the status.
+import type { Translations } from "../i18n";
+import { HOURS, MONTH_NAMES } from "../data/hours";
+
+interface Props {
+  t: Translations;
+}
+
+const { t } = Astro.props;
+
+// A month that changes its closing time partway through (May) becomes two
+// rows, one per stretch of days, so every row reads as plain open/close times.
+const daysIn = (month: number) =>
+  new Date(Date.UTC(2001, month + 1, 0)).getUTCDate();
+
+const rows = Object.entries(HOURS).flatMap(([key, entry]) => {
+  const index = Number(key);
+  const month = MONTH_NAMES[index];
+  if (!entry.splitDay || !entry.lateClose) {
+    return [{ month, days: "", open: entry.open, close: entry.close }];
+  }
+  return [
+    {
+      month,
+      days: `1–${entry.splitDay - 1}`,
+      open: entry.open,
+      close: entry.close,
+    },
+    {
+      month,
+      days: `${entry.splitDay}–${daysIn(index)}`,
+      open: entry.open,
+      close: entry.lateClose,
+      continues: true,
+    },
+  ];
+});
+---
+
+<div class="Details">
+  <section>
+    <h2>{t.openingHours}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="heading--3">{t.monthHeader}</th>
+          <th class="heading--3">{t.openHeader}</th>
+          <th class="heading--3">{t.closeHeader}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr class:list={[row.continues && "continues"]}>
+              <td>
+                {row.month}
+                {row.days && <span class="days heading--3">{row.days}</span>}
+              </td>
+              <td>{row.open}</td>
+              <td>{row.close}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>{t.about}</h2>
+    <p>{t.aboutText}</p>
+    <p>
+      <a href="https://www.thf100.de" target="_blank" rel="noopener noreferrer"
+        >{t.moreInfo}</a
+      >
+    </p>
+  </section>
+</div>
+
+<style>
+  .Details {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  /* Columns hug their content rather than spreading across the column. */
+  table {
+    width: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 2.5rem 0.3rem 0;
+    vertical-align: baseline;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  tbody tr + tr td {
+    border-top: 1px solid var(--main-color-faint);
+  }
+
+  /* The second half of a split month hangs off the first, without a rule. */
+  tbody tr.continues td {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .days {
+    margin-inline-start: 0.4em;
+  }
+</style>

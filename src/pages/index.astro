@@ -1,4 +1,6 @@
 ---
+import Details from "../components/Details.astro";
+import KiteVideo from "../components/KiteVideo.astro";
 import Base from "../layouts/Base.astro";
 import { getTranslations } from "../i18n";
 
@@ -13,5 +15,8 @@ const t = getTranslations(locale);
   url="/"
   alternateLocale="de"
   alternateUrl="/de/"
-/>
+>
+  <Details t={t} />
+  <KiteVideo />
+</Base>
 

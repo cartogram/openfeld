@@ -11,7 +11,7 @@ const { t, locale } = Astro.props;
 
 <div
   id="interface"
-  class="interface layout-cols"
+  class="Status"
   data-t-open={t.open}
   data-t-closed={t.closed}
   data-t-opens-in={t.opensIn}
@@ -19,28 +19,18 @@ const { t, locale } = Astro.props;
   data-locale={locale}
   transition:name={`interface-${locale}`}
 >
-  <div class="layout-gutter" aria-hidden="true"></div>
-  <div class="layout-span-main">
-    <h1 class="">
-      {t.title}
-      <span
-        id="status"
-        class="interface__body display"
-        role="status"
-        aria-live="polite"
-      >
-        {t.loading}
-      </span>
-    </h1>
+  <h1 class="Text--large">
+    {t.title}
+    <span id="status" role="status" aria-live="polite">
+      {t.loading}
+    </span>
+  </h1>
 
-    <p>
-      <span id="countdown-label"></span>
-      <time id="countdown" datetime=""></time>
-    </p>
-  </div>
+  <p class="Text--large">
+    <span id="countdown-label"></span>
+    <time id="countdown" datetime=""></time>
+  </p>
 </div>
-
-<div class="layout-gutter" aria-hidden="true"></div>
 
 <script>
   import { isOpen, getTargetTime as getTarget } from "../data/hours.js";
@@ -129,83 +119,15 @@ const { t, locale } = Astro.props;
 </script>
 
 <style>
-  .interface {
-    position: absolute;
-    inset: 0;
-    box-sizing: border-box;
-    min-height: 0;
-    min-width: 0;
-    height: 100dvh;
-    padding-block: var(--site-header-offset);
+  .Status {
+    grid-area: status;
   }
 
-  /*
-
-  .interface__grid {
-    align-items: stretch;
-    min-height: 0;
-    min-width: 0;
+  .Status h1 {
+    padding: 0;
   }
 
-  .interface__cell {
-    min-width: 0;
-  }
-
-  .interface__cell--main {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: var(--spacing-2);
-  }
-
-  .interface__cell--end {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-end;
-    text-align: right;
-    padding-inline: var(--spacing-1);
-  }
-
-  .interface__body {
+  .Status p {
     padding-bottom: 0;
   }
-
-  .interface__footer {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--spacing-1);
-  }
-
-  .interface__footer p {
-    margin: 0;
-  }
-
-  @media (width <= 700px) {
-    .interface__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .interface__cell--start {
-      display: none;
-    }
-
-    .interface__cell--main {
-      grid-column: 1;
-    }
-
-    .interface__cell--end {
-      grid-column: 1;
-      align-items: center;
-      text-align: center;
-      padding-block-start: var(--spacing-2);
-    }
-
-    .interface__footer {
-      align-items: center;
-    }
-  } */
 </style>
