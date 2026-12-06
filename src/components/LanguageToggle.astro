@@ -17,20 +17,26 @@ const href = getRelativeLocaleUrl(otherLocale, pathWithoutLocale);
 </a>
 
 <script>
-  const toggle = document.querySelector(".lang-toggle") as HTMLAnchorElement;
-  const otherLocale = toggle.dataset.otherLocale!;
+  // Runs on every page load, including after ClientRouter swaps, since the
+  // swap replaces the link and its click handler.
+  function initLanguageToggle() {
+    const toggle = document.querySelector<HTMLAnchorElement>(".lang-toggle");
+    if (!toggle) return;
 
-  toggle.addEventListener("click", () => {
-    localStorage.setItem("preferred-locale", otherLocale);
-  });
+    const otherLocale = toggle.dataset.otherLocale!;
+    toggle.onclick = () => {
+      localStorage.setItem("preferred-locale", otherLocale);
+    };
 
-  // Redirect to preferred locale on first visit
-  const preferred = localStorage.getItem("preferred-locale");
-  const current = document.documentElement.lang;
-  if (preferred && preferred !== current) {
-    const path = window.location.pathname.replace(/^\/(de|en)\//, "/");
-    const target =
-      preferred === "en" ? path : `/${preferred}${path}`;
-    window.location.replace(target);
+    // Redirect to the preferred locale on first visit
+    const preferred = localStorage.getItem("preferred-locale");
+    const current = document.documentElement.lang;
+    if (preferred && preferred !== current) {
+      const path = window.location.pathname.replace(/^\/(de|en)\//, "/");
+      const target = preferred === "en" ? path : `/${preferred}${path}`;
+      window.location.replace(target);
+    }
   }
+
+  document.addEventListener("astro:page-load", initLanguageToggle);
 </script>
