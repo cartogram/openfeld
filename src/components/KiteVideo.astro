@@ -1,0 +1,79 @@
+---
+// The kite clip, framed like media on cartogram.ca (see `.Video` in
+// global.css). Muted and decorative. Encoded from the original iPhone clip
+// with audio and location metadata stripped:
+//   kite.av1.mp4  — AV1 (smallest; Chrome, Firefox, newer Safari)
+//   kite.h264.mp4 — H.264 fallback for everything else
+---
+
+<div class="KiteVideo Video" aria-hidden="true">
+  <video
+    class="KiteVideo__media"
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+    disableRemotePlayback
+    poster="/assets/video/kite-poster.webp"
+    transition:persist="kite-video"
+  >
+    <source
+      src="/assets/video/kite.av1.mp4"
+      type='video/mp4; codecs="av01.0.08M.08"'
+    />
+    <source
+      src="/assets/video/kite.h264.mp4"
+      type='video/mp4; codecs="avc1.640032"'
+    />
+  </video>
+</div>
+
+<script>
+  // Playback is started from script rather than the `autoplay` attribute so
+  // visitors who prefer reduced motion only ever see the poster frame.
+  function startKiteVideo() {
+    const video = document.querySelector<HTMLVideoElement>(
+      ".KiteVideo__media",
+    );
+    if (!video) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      return;
+    }
+
+    // Autoplay can still be refused (e.g. iOS Low Power Mode); the poster
+    // stays visible in that case.
+    video.play().catch(() => {});
+  }
+
+  document.addEventListener("astro:page-load", startKiteVideo);
+</script>
+
+<style>
+  /* A tall 3:4 crop of the landscape clip. */
+  .KiteVideo {
+    grid-area: media;
+    justify-self: start;
+    width: min(100%, 26rem);
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
+
+  /* The kite drifts across the right half of the frame; keep that part. */
+  .KiteVideo video {
+    object-position: 92% 50%;
+  }
+
+  /* Beside the text, on the right: as tall as the screen allows below the
+     header, and it stays in view while the hours scroll past. */
+  @media (width > 700px) {
+    .KiteVideo {
+      position: sticky;
+      top: var(--spacing-4);
+      justify-self: end;
+      width: min(100%, (100dvh - var(--site-header-offset) - 4rem) * 0.75);
+    }
+  }
+</style>

@@ -17,12 +17,6 @@ body {
   background: var(--main-color);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
 ::selection {
   background: var(--main-color-light);
   color: var(--main-background-color);
@@ -57,7 +51,7 @@ hr {
 .footnotes.footnotes.footnotes p,
 .footnotes li,
 .footnotes li::marker {
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   max-width: 65ch;
   margin: 0;
   font-size: var(--font-size-xs);

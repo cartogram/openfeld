@@ -76,49 +76,20 @@
   grid-column: 1 / -1;
 }
 
+/* The page is paper with a fine speckle, as on cartogram.ca (light theme only). */
 .Site {
   isolation: isolate;
   background-color: var(--main-background-color);
+  background-image: var(--main-background-image);
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.Site::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  max-width: 1920px;
-  margin-inline: auto;
-  background-image: var(--main-background-image);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  filter: var(--main-background-image-filter, invert(1));
-  z-index: -2;
-  pointer-events: none;
-}
-
-.Site::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  max-width: 1920px;
-  margin-inline: auto;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 30%,
-    var(--main-background-color) 70%
-  );
-  z-index: -1;
-  pointer-events: none;
-}
-
 @media (forced-colors: active) {
   .Site {
     background: none;
-    background-blend-mode: none;
   }
 }
 
@@ -130,53 +101,52 @@
   min-width: 0;
 }
 
-.Interface {
-  display: flex;
-  flex-direction: column;
+.Main {
   flex: 1 1 auto;
-  min-height: 0;
   min-width: 0;
-  padding: var(--layout-gutter);
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
+  padding-bottom: 2.5rem;
 }
 
-.Content {
-  flex: 0 1 auto;
-  padding: 0 var(--layout-gutter);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  min-height: 100dvh;
+@media (width > 950px) {
+  .Main {
+    padding-bottom: 4rem;
+  }
+}
+
+/* Cartogram's four-column page grid. Status and details share the left half;
+   media sits on the right. Phones stack: status, media, details. */
+.Page {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "status status status status"
+    "media media media media"
+    "details details details details";
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (width > 700px) {
+  .Page {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "status status status status"
+      "details details media media";
+  }
+}
+
+@media (width > 900px) {
+  .Page {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "status status media media"
+      "details details media media";
+  }
 }
 
 .Header {
-  position: absolute;
-  inset: 0;
+  position: relative;
   z-index: var(--z-index-site-header);
-  padding: var(--layout-gutter);
-  pointer-events: none;
-  display: flex;
-  justify-content: space-between;
-  height: 100dvh;
-  flex-direction: column-reverse;
-}
-
-.Header a,
-.Header button {
-  pointer-events: auto;
-}
-
-.Header__controls {
-  align-self: flex-end;
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  padding-block: var(--spacing-2);
 }
 
 /* Toggle on <html>: dotted outlines for outer and inner column geometry. */
@@ -184,14 +154,24 @@ html.layout-debug {
   --layout-debug-color: red;
 }
 
-html.layout-debug .Header,
-html.layout-debug .Interface,
-html.layout-debug .Content {
+html.layout-debug .layout-cols,
+html.layout-debug .layout-wrap {
   outline: 1px dotted var(--layout-debug-color);
   outline-offset: -1px;
+}
 
-  & > * {
-    outline: 1px dotted var(--layout-debug-color);
-    outline-offset: -1px;
-  }
+html.layout-debug .layout-cols > *,
+html.layout-debug .layout-wrap > * {
+  outline: 1px dotted var(--layout-debug-color);
+  outline-offset: -1px;
+}
+
+html.layout-debug .layout-inner-cols {
+  outline: 1px dotted var(--layout-debug-color);
+  outline-offset: -1px;
+}
+
+html.layout-debug .layout-inner-cols > * {
+  outline: 1px dotted var(--layout-debug-color);
+  outline-offset: -1px;
 }

@@ -59,18 +59,18 @@ src/
     ├── reset.css       # Box-sizing, button resets
     ├── theme.css       # Design tokens (colors, fonts, spacing)
     ├── layout.css      # Responsive grid with gutters
-    ├── typography.css  # Font loading (Chivo, Outward), heading styles
+    ├── typography.css  # Type scale and heading styles (cartogram.ca's)
     ├── actions.css     # Link and button styles with underline effects
     └── global.css      # Imports all above; body setup, utilities
 ```
 
 ### Key Components
 
-- **`Interface.astro`** — Status UI, live countdown, and dynamic favicon; fills the viewport height in layout
-- **`Base.astro`** (layout) — Wraps every page; composes header, interface, and content; includes `ClientRouter` for Astro view transitions, dynamic theme colors based on park status, SEO meta tags, analytics
-- **`Content.astro`** — Page slot plus the details section (opening hours, about copy, links) below the interface
+- **`Interface.astro`** — Status heading, live countdown, and dynamic favicon; keeps `data-status` on `<html>` current
+- **`Base.astro`** (layout) — Wraps every page; composes header, interface, and content; includes `ClientRouter` for Astro view transitions, an inline script that sets `data-status` before first paint (light theme while open, dark while closed), SEO meta tags, analytics
+- **`Details.astro`** — Opening hours (today's row, with a toggle for the full table), about copy, and a More info link
+- **`KiteVideo.astro`** — The vertical kite clip beside the details; poster only for reduced motion
 - **`LanguageToggle.astro`** — Persists locale choice in `localStorage`; redirects on first visit based on browser preference
-- **`ThemeToggle.astro`** — Custom element for light/dark theme toggle
 - **`Head.astro`** — Global `<meta>`, Open Graph, Twitter Card tags
 - **`Analytics.astro`** — Google Analytics (gtag)
 
@@ -94,7 +94,7 @@ After every change:
 
 **Test files:**
 
-- `tests/smoke.test.ts` — Page load, open/closed display, countdown, German i18n, language toggle, `#details` hash / anchor navigation, countdown re-init after navigation/reload
+- `tests/smoke.test.ts` — Page load, open/closed display, countdown, German i18n, language toggle, opening hours and their toggle, open/closed theme, countdown re-init after navigation/reload
 - `tests/api.test.ts` — GET `/api/hours` response shape, POST `/api/status` with valid/invalid timestamps, CORS headers
 - `scripts/translate.test.ts` — Unit tests for the translation script
 
@@ -103,7 +103,7 @@ Playwright runs on Chromium only, against `localhost:4322` (dev server on a diff
 ## CI/CD
 
 - **`.github/workflows/ci.yml`** — On PRs to `main`: runs `vp check` then Playwright tests
-- **`.github/workflows/deploy.yml`** — On push to `main`: builds with `vp run build` and deploys to Cloudflare Pages via wrangler
+- **`.github/workflows/deploy.yml`** — On push to `main`: builds with `vp run build` and deploys to Cloudflare Pages via wrangler. On push to `staging`: deploys `dist/client` as a preview at https://staging.openfeld.pages.dev
 - **`.github/workflows/claude.yml`** — Runs Claude Code on issues and PR comments when `@claude` is mentioned
 - **`.github/workflows/translate.yml`** — On PRs touching `src/i18n/en.ts`: auto-translates to German, formats, and commits `de.ts`
 

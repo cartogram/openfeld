@@ -1,20 +1,20 @@
 :root {
   --action-color: var(--main-color);
-  --action-color-underline: var(--main-color-light);
+  --action-color-underline: var(--anchor-color-underline);
   --action-font-weight: var(--font-weight-light);
 }
 
 .Action,
 button,
 a {
-  font-family: var(--font-body);
+  font: inherit;
   text-decoration: underline;
   text-underline-offset: 6px;
   text-decoration-thickness: 1px;
+  background-color: var(--main-background-color);
   text-decoration-color: var(--action-color-underline);
   color: var(--action-color);
   font-weight: var(--action-font-weight);
-  display: inline-flex;
 
   &:focus,
   &:focus-visible,

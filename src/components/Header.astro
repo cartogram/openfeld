@@ -1,24 +1,45 @@
 ---
-import { getRelativeLocaleUrl } from "astro:i18n";
-import type { Translations } from "../i18n";
 import LanguageToggle from "./LanguageToggle.astro";
 
-interface Props {
-  t: Translations;
-  locale: string;
-}
-
-const { t, locale } = Astro.props;
-const detailsHref = `${getRelativeLocaleUrl(locale, "/")}#details`;
 ---
 
-<header class="Header">
-  <nav class='Header__link"'>
-    <a href={detailsHref} class="Action">
-      {t.info}
-    </a>
-  </nav>
-  <nav class="Header__controls" aria-label="Language">
-    <LanguageToggle />
-  </nav>
+<header class="Header layout-cols">
+  <div class="layout-gutter" aria-hidden="true"></div>
+  <div class="layout-span-main Header__inner">
+    <nav class="controls">
+      <LanguageToggle />
+    </nav>
+  </div>
 </header>
+
+<style>
+  /* Cartogram's nav: a four-column row of small monospace controls, here
+     just the language switch, at the right edge. */
+  .Header__inner {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: baseline;
+    padding-block: 2rem;
+  }
+
+  @media (width > 950px) {
+    .Header__inner {
+      padding-top: 4rem;
+    }
+  }
+
+  .Header__inner :global(a) {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+  }
+
+  .controls {
+    grid-column: 3 / 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 1px 0.5rem;
+  }
+</style>

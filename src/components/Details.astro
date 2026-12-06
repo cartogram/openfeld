@@ -1,0 +1,213 @@
+---
+// Opening hours and a short history of the field, below the status.
+import type { Translations } from "../i18n";
+import { HOURS, MONTH_NAMES } from "../data/hours";
+
+interface Props {
+  t: Translations;
+}
+
+const { t } = Astro.props;
+
+// A month that changes its closing time partway through (May) becomes two
+// rows, one per stretch of days, so every row reads as plain open/close times.
+// `from` is the first day of the month each row covers.
+const daysIn = (month: number) =>
+  new Date(Date.UTC(2001, month + 1, 0)).getUTCDate();
+
+const rows = Object.entries(HOURS).flatMap(([key, entry]) => {
+  const index = Number(key);
+  const month = MONTH_NAMES[index];
+  if (!entry.splitDay || !entry.lateClose) {
+    return [{ index, from: 1, month, days: "", open: entry.open, close: entry.close }];
+  }
+  return [
+    {
+      index,
+      from: 1,
+      month,
+      days: `1–${entry.splitDay - 1}`,
+      open: entry.open,
+      close: entry.close,
+    },
+    {
+      index,
+      from: entry.splitDay,
+      month,
+      days: `${entry.splitDay}–${daysIn(index)}`,
+      open: entry.open,
+      close: entry.lateClose,
+      continues: true,
+    },
+  ];
+});
+---
+
+<div class="Details">
+  <section class="Hours">
+    <div class="Hours__header">
+      <h2>{t.openingHours}</h2>
+      <button
+        type="button"
+        class="Hours__toggle"
+        aria-expanded="true"
+        aria-controls="hours-table"
+        data-show={t.showAllHours}
+        data-hide={t.showLessHours}
+        hidden
+      >
+        {t.showLessHours}
+      </button>
+    </div>
+    <table id="hours-table">
+      <thead>
+        <tr>
+          <th class="heading--3">{t.monthHeader}</th>
+          <th class="heading--3">{t.openHeader}</th>
+          <th class="heading--3">{t.closeHeader}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr
+              class:list={[row.continues && "continues"]}
+              data-month={row.index}
+              data-from={row.from}
+            >
+              <td>
+                {row.month}
+                {row.days && <span class="tag heading--3">{row.days}</span>}
+                <span class="tag today heading--3">{t.today}</span>
+              </td>
+              <td>{row.open}</td>
+              <td>{row.close}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    {/*
+      Runs as the table is parsed, and again after each page swap (hence
+      data-astro-rerun), so today's row is picked and the rest folded away
+      before anything is painted. Without JavaScript the full table shows and
+      the toggle stays hidden.
+    */}
+    <script is:inline data-astro-rerun>
+      (() => {
+        const section = document.querySelector(".Hours");
+        const toggle = section?.querySelector(".Hours__toggle");
+        if (!section || !toggle) return;
+
+        const now = new Date();
+        const today = [
+          ...section.querySelectorAll(`tr[data-month="${now.getMonth()}"]`),
+        ]
+          .filter((row) => Number(row.dataset.from) <= now.getDate())
+          .pop();
+        if (!today) return;
+        today.classList.add("is-today");
+
+        const setExpanded = (expanded) => {
+          section.toggleAttribute("data-collapsed", !expanded);
+          toggle.setAttribute("aria-expanded", String(expanded));
+          toggle.textContent = expanded
+            ? toggle.dataset.hide
+            : toggle.dataset.show;
+        };
+        setExpanded(false);
+        toggle.hidden = false;
+        toggle.addEventListener("click", () =>
+          setExpanded(toggle.getAttribute("aria-expanded") !== "true"),
+        );
+      })();
+    </script>
+  </section>
+
+  <section>
+    <h2>{t.about}</h2>
+    <p>{t.aboutText}</p>
+    <p>
+      <a href="https://www.thf100.de" target="_blank" rel="noopener noreferrer"
+        >{t.moreInfo}</a
+      >
+    </p>
+  </section>
+</div>
+
+<style>
+  .Details {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  /* The heading, with the toggle at the table's right edge. */
+  .Hours__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .Hours__toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+  }
+
+  /* Across the whole column: month on the left half, times on the right. */
+  table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0;
+    vertical-align: baseline;
+    text-align: left;
+  }
+
+  th:not(:first-child),
+  td:not(:first-child) {
+    width: 25%;
+    text-align: right;
+  }
+
+  tbody td {
+    border-top: 1px solid var(--main-color-faint);
+  }
+
+  /* The second half of a split month hangs off the first, without a rule. */
+  tbody tr.continues td {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .tag {
+    margin-inline-start: 0.4em;
+  }
+
+  .today {
+    display: none;
+  }
+
+  .is-today .today {
+    display: inline;
+  }
+
+  /* Folded: only today's row. */
+  .Hours[data-collapsed] tbody tr:not(.is-today) {
+    display: none;
+  }
+
+  .Hours[data-collapsed] tbody tr.is-today td {
+    border-top: 1px solid var(--main-color-faint);
+    padding-top: 0.3rem;
+  }
+</style>

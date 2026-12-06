@@ -1,12 +1,13 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import Interface from "../components/Interface.astro";
-import Content from "../components/Content.astro";
 import Head from "../components/Head.astro";
 import Analytics from "../components/Analytics.astro";
 
 import { getTranslations } from "../i18n";
+import { HOURS } from "../data/hours";
 
 interface Props {
   title: string;
@@ -27,12 +28,13 @@ const {
   alternateLocale,
   alternateUrl,
 } = Astro.props;
+const copyrightYear = new Date().getFullYear();
 const t = getTranslations(locale);
 const siteUrl = "https://openfeld.cartogram.ca";
 const canonicalUrl = new URL(url, siteUrl).href;
 const imageUrl = new URL(image, siteUrl).href;
 const alternateHref = new URL(alternateUrl, siteUrl).href;
-const isDev = import.meta.env.DEV && !import.meta.env.PLAYWRIGHT;
+const isDev = import.meta.env.DEV && !import.meta.env.PLAYWRIGHT && false;
 ---
 
 <html lang={locale} class:list={[isDev && "layout-debug"]}>
@@ -47,16 +49,48 @@ const isDev = import.meta.env.DEV && !import.meta.env.PLAYWRIGHT;
       locale={locale}
     />
     <ClientRouter />
+    <script is:inline define:vars={{ hours: HOURS }}>
+      // Pick the open/closed theme before first paint, by the same rule as
+      // isOpen() in src/data/hours.ts. Interface.astro keeps it current.
+      const now = new Date();
+      const entry = hours[now.getMonth()];
+      const late =
+        entry.splitDay && entry.lateClose && now.getDate() >= entry.splitDay;
+      const minutes = (time) => {
+        const [h, m] = time.split(":").map(Number);
+        return h * 60 + m;
+      };
+      const current = now.getHours() * 60 + now.getMinutes();
+      const open =
+        current >= minutes(entry.open) &&
+        current < minutes(late ? entry.lateClose : entry.close);
+      document.documentElement.dataset.status = open ? "open" : "closed";
+
+      // ClientRouter replaces <html> attributes with the next page's, which
+      // has no status yet; carry it across so the theme doesn't flash.
+      if (!window.openfeldStatusCarried) {
+        window.openfeldStatusCarried = true;
+        document.addEventListener("astro:before-swap", (event) => {
+          event.newDocument.documentElement.dataset.status =
+            document.documentElement.dataset.status;
+        });
+      }
+    </script>
   </head>
   <body>
-    <div id="top" class="Site">
+    <div class="Site">
       <Analytics />
+      <!-- <Animation /> -->
+      <slot name="background" />
       <div class="Shell">
-        <Header t={t} locale={locale} />
-        <Interface t={t} locale={locale} />
-        <Content t={t}>
-          <slot />
-        </Content>
+        <Header />
+        <main class="Main layout-cols">
+          <div class="layout-span-main Page">
+            <Interface t={t} locale={locale} />
+            <slot />
+          </div>
+        </main>
+        <Footer copyrightYear={copyrightYear} />
       </div>
     </div>
   </body>
