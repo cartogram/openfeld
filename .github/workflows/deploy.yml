@@ -2,7 +2,9 @@ name: Deploy
 
 on:
   push:
-    branches: [main]
+    # main is production; staging is a Cloudflare Pages preview at
+    # https://staging.openfeld.pages.dev (static pages only, no /api).
+    branches: [main, staging]
 
 jobs:
   deploy:
@@ -20,8 +22,19 @@ jobs:
         run: vp run build
 
       - name: Deploy to Cloudflare
+        if: github.ref_name == 'main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=openfeld
+
+      # The prerendered pages and assets are in dist/client; uploading that
+      # folder serves the site from the root of the preview URL.
+      - name: Deploy staging preview to Cloudflare
+        if: github.ref_name == 'staging'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/client --project-name=openfeld --branch=staging
